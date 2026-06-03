@@ -111,7 +111,7 @@ public class AdminController {
         Hall hall;
         if (id != null) {
             hall = hallRepository.findById(id).orElseThrow();
-            hall.setName(name); hall.setRows(rows); hall.setColumns(columns);
+            hall.setName(name); hall.setRows(rows); hall.setCols(columns);
         } else {
             hall = hallRepository.save(new Hall(name, rows, columns));
             seatService.generateSeatsForHall(hall);

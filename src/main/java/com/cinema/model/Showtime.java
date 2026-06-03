@@ -22,6 +22,10 @@ public class Showtime {
         this.vipPrice = vipPrice;
     }
 
+    public Showtime() {
+        //TODO Auto-generated constructor stub
+    }
+
     public int getId() { return id; }
     public int getMovieId() { return movieId; }
     public int getHallId() { return hallId; }
@@ -38,5 +42,20 @@ public class Showtime {
     public String toString() {
         return String.format("Showtime{id=%d, movieId=%d, hallId=%d, dateTime='%s', price=%.2f}",
                 id, movieId, hallId, getFormattedDateTime(), price);
+    }
+
+    public void setMovie(Movie orElseThrow) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'setMovie'");
+    }
+
+    public void setHall(Hall orElseThrow) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'setHall'");
+    }
+
+    public int getHall() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'getHall'");
     }
 }
