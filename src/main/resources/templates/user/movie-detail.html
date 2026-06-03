@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${movie.title} + ' - Lumiere Cinema'">Movie - Lumiere Cinema</title>
+    <link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body>
+<header class="site-header">
+    <div class="shell nav">
+        <a class="brand" th:href="@{/movies}"><span class="brand-mark">L</span><span>Lumiere Cinema</span></a>
+        <div class="nav-links">
+            <a th:href="@{/movies}">Movies</a>
+            <a th:href="@{/my-bookings}">My bookings</a>
+            <a th:href="@{/profile}">Profile</a>
+            <a th:href="@{/admin/dashboard}" sec:authorize="hasRole('ADMIN')">Admin</a>
+            <form class="inline-form" th:action="@{/logout}" method="post"><button class="link-button" type="submit">Logout</button></form>
+        </div>
+    </div>
+</header>
+
+<main class="shell detail-layout">
+    <aside class="detail-poster">
+        <img th:if="${movie.posterUrl}" th:src="${movie.posterUrl}" th:alt="${movie.title}">
+        <div class="poster-placeholder" th:unless="${movie.posterUrl}" th:text="${movie.title}"></div>
+    </aside>
+    <section>
+        <p><a class="btn secondary small" th:href="@{/movies}">Back to movies</a></p>
+        <p class="eyebrow" th:text="${movie.status}"></p>
+        <h1 class="page-title" th:text="${movie.title}"></h1>
+        <div class="pill-row">
+            <span class="pill" th:text="${movie.genre}"></span>
+            <span class="pill" th:text="${movie.durationMinutes + ' min'}"></span>
+        </div>
+        <p class="muted" th:text="${movie.description}"></p>
+
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">Showtimes</p>
+                <h2>Pick a screening</h2>
+            </div>
+        </div>
+        <div class="showtime-selector">
+            <div th:if="${#lists.isEmpty(showtimes)}" class="empty-state">
+                No upcoming showtimes available for this movie.
+            </div>
+            <div th:unless="${#lists.isEmpty(showtimes)}" class="showtime-grid">
+                <article class="showtime-card" th:each="showtime : ${showtimes}" 
+                         th:data-showtime-id="${showtime.id}"
+                         th:data-movie-title="${movie.title}"
+                         th:data-hall-name="${showtime.hall.name}"
+                         th:data-date-time="${showtime.formattedDateTime}"
+                         th:data-price="${showtime.price}"
+                         th:data-vip-price="${showtime.vipPrice}">
+                    <div class="showtime-time" th:text="${showtime.formattedDateTime}"></div>
+                    <div class="showtime-details">
+                        <div class="hall-name" th:text="${showtime.hall.name}"></div>
+                        <div class="prices">
+                            <span class="price-tag standard" th:text="'Standard $' + ${showtime.price}"></span>
+                            <span class="price-tag vip" th:text="'VIP $' + ${showtime.vipPrice}"></span>
+                        </div>
+                    </div>
+                    <button class="btn select-showtime-btn" type="button" data-modal-trigger="showtime-confirm">
+                        Select this time
+                    </button>
+                </article>
+            </div>
+        </div>
+
+        <!-- Showtime Confirmation Modal -->
+        <div id="showtime-confirm" class="modal hidden">
+            <div class="modal-overlay" data-modal-close></div>
+            <div class="modal-dialog">
+                <div class="modal-header">
+                    <h3>Confirm Showtime</h3>
+                    <button type="button" class="close-btn" data-modal-close>×</button>
+                </div>
+                <div class="modal-body">
+                    <div class="confirm-details">
+                        <div class="detail-row">
+                            <span class="label">Movie:</span>
+                            <span id="confirm-movie" class="value"></span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="label">Date & Time:</span>
+                            <span id="confirm-datetime" class="value"></span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="label">Hall:</span>
+                            <span id="confirm-hall" class="value"></span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="label">Prices:</span>
+                            <span id="confirm-prices" class="value"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn secondary" data-modal-close>Cancel</button>
+                    <a id="confirm-btn" class="btn" th:href="@{/book/0}">Choose Seats</a>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<style>
+    .showtime-selector {
+        margin-top: 32px;
+    }
+
+    .showtime-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 16px;
+        margin-top: 20px;
+    }
+
+    .showtime-card {
+        border: 2px solid var(--line);
+        border-radius: 12px;
+        padding: 20px;
+        background: var(--panel);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .showtime-card:hover {
+        border-color: var(--gold);
+        box-shadow: 0 8px 24px rgba(244, 201, 93, 0.15);
+        transform: translateY(-2px);
+    }
+
+    .showtime-time {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--gold);
+        line-height: 1;
+    }
+
+    .showtime-details {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .hall-name {
+        font-size: 14px;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .prices {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .price-tag {
+        font-size: 12px;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-weight: 600;
+    }
+
+    .price-tag.standard {
+        background: rgba(69, 196, 134, 0.1);
+        color: #45c486;
+    }
+
+    .price-tag.vip {
+        background: rgba(244, 201, 93, 0.1);
+        color: var(--gold);
+    }
+
+    .select-showtime-btn {
+        margin-top: auto;
+        width: 100%;
+    }
+
+    /* Modal Styles */
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1000;
+    }
+
+    .modal:not(.hidden) {
+        display: flex;
+    }
+
+    .modal.hidden {
+        display: none;
+    }
+
+    .modal-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+    }
+
+    .modal-dialog {
+        position: relative;
+        margin: auto;
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        width: 90%;
+        max-width: 500px;
+        max-height: 90vh;
+        overflow-y: auto;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-header {
+        padding: 24px;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .modal-header h3 {
+        margin: 0;
+        font-size: 20px;
+        color: var(--text);
+    }
+
+    .close-btn {
+        background: none;
+        border: none;
+        font-size: 28px;
+        color: var(--muted);
+        cursor: pointer;
+        padding: 0;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 4px;
+        transition: all 0.2s;
+    }
+
+    .close-btn:hover {
+        background: var(--panel);
+        color: var(--text);
+    }
+
+    .modal-body {
+        padding: 24px;
+    }
+
+    .confirm-details {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .detail-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px;
+        background: var(--panel);
+        border-radius: 8px;
+    }
+
+    .detail-row .label {
+        font-weight: 600;
+        color: var(--muted);
+        text-transform: uppercase;
+        font-size: 12px;
+        letter-spacing: 0.5px;
+    }
+
+    .detail-row .value {
+        color: var(--text);
+        text-align: right;
+        font-size: 16px;
+    }
+
+    .modal-footer {
+        padding: 24px;
+        border-top: 1px solid var(--line);
+        display: flex;
+        gap: 12px;
+        justify-content: flex-end;
+    }
+
+    .modal-footer .btn {
+        flex: 1;
+    }
+
+    .modal-footer .btn.secondary {
+        flex-basis: auto;
+        min-width: 100px;
+    }
+
+    @media (max-width: 768px) {
+        .showtime-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .modal-dialog {
+            width: 95%;
+        }
+
+        .detail-row {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .detail-row .value {
+            text-align: left;
+        }
+    }
+</style>
+
+<script>
+    // Modal functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        const selectButtons = document.querySelectorAll('.select-showtime-btn');
+        const modal = document.getElementById('showtime-confirm');
+        const confirmBtn = document.getElementById('confirm-btn');
+
+        selectButtons.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const card = this.closest('.showtime-card');
+                const showtimeId = card.dataset.showtimeId;
+                const movieTitle = card.dataset.movieTitle;
+                const hallName = card.dataset.hallName;
+                const dateTime = card.dataset.dateTime;
+                const price = card.dataset.price;
+                const vipPrice = card.dataset.vipPrice;
+
+                // Update modal content
+                document.getElementById('confirm-movie').textContent = movieTitle;
+                document.getElementById('confirm-datetime').textContent = dateTime;
+                document.getElementById('confirm-hall').textContent = hallName;
+                document.getElementById('confirm-prices').textContent = `Standard $${price} · VIP $${vipPrice}`;
+
+                // Update confirm button link
+                confirmBtn.href = `/book/${showtimeId}`;
+
+                // Show modal
+                modal.classList.remove('hidden');
+            });
+        });
+
+        // Close modal functionality
+        const closeButtons = document.querySelectorAll('[data-modal-close]');
+        closeButtons.forEach(btn => {
+            btn.addEventListener('click', function() {
+                modal.classList.add('hidden');
+            });
+        });
+
+        // Close modal when clicking overlay
+        const overlay = document.querySelector('.modal-overlay');
+        if (overlay) {
+            overlay.addEventListener('click', function() {
+                modal.classList.add('hidden');
+            });
+        }
+    });
+</script>
+</body>
+</html>

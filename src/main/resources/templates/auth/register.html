@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Register - Lumiere Cinema</title>
+    <link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body>
+<main class="auth-page">
+    <section class="auth-art">
+        <div>
+            <p class="eyebrow">Membership</p>
+            <h1>Start booking better nights out.</h1>
+        </div>
+    </section>
+    <section class="auth-panel">
+        <div class="auth-card">
+            <p class="eyebrow">Create account</p>
+            <h1 class="page-title">Join Lumiere</h1>
+            <p class="alert error" th:if="${errorMsg}" th:text="${errorMsg}"></p>
+            <form class="form-grid" th:action="@{/register}" method="post">
+                <div class="field">
+                    <label for="name">Name</label>
+                    <input id="name" name="name" autocomplete="name" required>
+                </div>
+                <div class="field">
+                    <label for="email">Email</label>
+                    <input id="email" name="email" type="email" autocomplete="email" required>
+                </div>
+                <div class="field">
+                    <label for="password">Password</label>
+                    <input id="password" name="password" type="password" minlength="6" autocomplete="new-password" required>
+                </div>
+                <button class="btn" type="submit">Register</button>
+            </form>
+            <p class="muted">Already have an account? <a th:href="@{/login}">Sign in</a>.</p>
+        </div>
+    </section>
+</main>
+</body>
+</html>

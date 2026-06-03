@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${movie.id != null ? 'Edit Movie' : 'New Movie'} + ' - Lumiere Cinema'">Movie Form - Lumiere Cinema</title>
+    <link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body>
+<header class="site-header">
+    <div class="shell nav">
+        <a class="brand" th:href="@{/admin/dashboard}"><span class="brand-mark">L</span><span>Admin Panel</span></a>
+        <div class="nav-links">
+            <a th:href="@{/admin/movies}">Back to Movies</a>
+            <form class="inline-form" th:action="@{/logout}" method="post"><button class="link-button" type="submit">Logout</button></form>
+        </div>
+    </div>
+</header>
+
+<main class="shell">
+    <section class="form-section">
+        <div class="form-container">
+            <h1 class="page-title" th:text="${movie.id != null ? 'Edit Movie' : 'New Movie'}">Movie Form</h1>
+
+            <p class="alert success" th:if="${successMsg}" th:text="${successMsg}"></p>
+            <p class="alert error" th:if="${errorMsg}" th:text="${errorMsg}"></p>
+
+            <form th:action="@{/admin/movies/save}" method="post" class="form-grid">
+                <input type="hidden" name="id" th:value="${movie.id}">
+
+                <div class="field">
+                    <label for="title">Movie Title</label>
+                    <input id="title" name="title" type="text" th:value="${movie.title}" placeholder="e.g., The Matrix Reloaded" required>
+                </div>
+
+                <div class="field">
+                    <label for="genre">Genre</label>
+                    <input id="genre" name="genre" type="text" th:value="${movie.genre}" placeholder="e.g., Sci-Fi, Action" required>
+                </div>
+
+                <div class="field">
+                    <label for="duration">Duration (minutes)</label>
+                    <input id="duration" name="durationMinutes" type="number" th:value="${movie.durationMinutes}" placeholder="120" required>
+                </div>
+
+                <div class="field">
+                    <label for="posterUrl">Poster URL</label>
+                    <input id="posterUrl" name="posterUrl" type="url" th:value="${movie.posterUrl}" placeholder="https://example.com/poster.jpg">
+                </div>
+
+                <div class="field full-width">
+                    <label for="description">Description</label>
+                    <textarea id="description" name="description" placeholder="Enter movie description..." rows="6" th:text="${movie.description}"></textarea>
+                </div>
+
+                <div class="field">
+                    <label for="status">Status</label>
+                    <select id="status" name="status" required>
+                        <option value="">Select status...</option>
+                        <option th:each="status : ${statuses}" th:value="${status}" th:text="${status}" th:selected="${status == movie.status}"></option>
+                    </select>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn">Save Movie</button>
+                    <a th:href="@{/admin/movies}" class="btn secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </section>
+</main>
+
+<style>
+    .form-section {
+        padding: 42px 0;
+        min-height: 60vh;
+    }
+
+    .form-container {
+        max-width: 640px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 32px;
+        background: var(--panel);
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 18px;
+        margin-top: 24px;
+    }
+
+    .field {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .field.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .field label {
+        font-weight: 600;
+        color: var(--text);
+        font-size: 0.95rem;
+    }
+
+    .field input,
+    .field textarea,
+    .field select {
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--bg-soft);
+        color: var(--text);
+        font: inherit;
+        resize: vertical;
+    }
+
+    .field input:focus,
+    .field textarea:focus,
+    .field select:focus {
+        outline: none;
+        border-color: var(--gold);
+        box-shadow: 0 0 0 3px rgba(244, 201, 93, 0.1);
+    }
+
+    .field textarea {
+        min-height: 140px;
+        font-family: inherit;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 32px;
+        padding-top: 24px;
+        border-top: 1px solid var(--line);
+    }
+
+    .btn {
+        flex: 1;
+    }
+
+    .btn.secondary {
+        background: var(--panel-strong);
+        color: var(--text);
+        border: 1px solid var(--line);
+    }
+
+    .btn.secondary:hover {
+        background: rgba(244, 201, 93, 0.1);
+    }
+
+    .alert.success {
+        background: rgba(69, 196, 134, 0.1);
+        color: #45c486;
+        border: 1px solid #45c486;
+        padding: 12px;
+        border-radius: 6px;
+        margin-bottom: 24px;
+    }
+
+    .alert.error {
+        background: rgba(223, 51, 74, 0.1);
+        color: #df334a;
+        border: 1px solid #df334a;
+        padding: 12px;
+        border-radius: 6px;
+        margin-bottom: 24px;
+    }
+</style>
+</body>
+</html>

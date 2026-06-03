@@ -32,7 +32,7 @@ public class SeatService {
         return seats;
     }
 
-    public List<Seat> getSeatsByHall(int hall) {
+    public List<Seat> getSeatsByHall(Hall hall) {
         return seatRepository.findByHallOrderByRowLabelAscNumberAsc(hall);
     }
 

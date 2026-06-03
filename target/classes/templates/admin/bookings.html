@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin Bookings - Lumiere Cinema</title>
+    <link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body>
+<header class="site-header">
+    <div class="shell nav">
+        <a class="brand" th:href="@{/admin/dashboard}"><span class="brand-mark">L</span><span>Admin Panel</span></a>
+        <div class="nav-links">
+            <a th:href="@{/admin/dashboard}">Dashboard</a>
+            <a th:href="@{/admin/movies}">Movies</a>
+            <a th:href="@{/admin/halls}">Halls</a>
+            <a th:href="@{/admin/showtimes}">Showtimes</a>
+            <a th:href="@{/admin/bookings}">Bookings</a>
+            <a th:href="@{/admin/users}">Users</a>
+            <a th:href="@{/movies}">Site</a>
+            <form class="inline-form" th:action="@{/logout}" method="post"><button class="link-button" type="submit">Logout</button></form>
+        </div>
+    </div>
+</header>
+
+<main class="shell">
+    <section class="admin-section">
+        <h1 class="page-title">Bookings</h1>
+
+        <p class="alert success" th:if="${successMsg}" th:text="${successMsg}"></p>
+        <p class="alert error" th:if="${errorMsg}" th:text="${errorMsg}"></p>
+
+        <div class="table-container">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Customer Email</th>
+                        <th>Movie</th>
+                        <th>Total Price</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="booking : ${bookings}">
+                        <td th:text="${booking.id}"></td>
+                        <td th:text="${booking.user.email}"></td>
+                        <td th:text="${booking.showtime.movie.title}"></td>
+                        <td th:text="'$' + ${booking.totalPrice}"></td>
+                        <td><span class="status-badge" th:text="${booking.status}"></span></td>
+                        <td>
+                            <form th:if="${booking.status.name() == 'CONFIRMED'}" th:action="@{/admin/bookings/{id}/cancel(id=${booking.id})}" method="post" class="inline-form">
+                                <button type="submit" class="btn btn-small danger" onclick="return confirm('Cancel this booking?')">Cancel</button>
+                            </form>
+                            <span th:if="${booking.status.name() != 'CONFIRMED'}" class="text-muted">-</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<style>
+    .admin-section {
+        padding: 42px 0;
+    }
+
+    .table-container {
+        overflow-x: auto;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel);
+    }
+
+    .admin-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .admin-table thead {
+        background: var(--panel-strong);
+        border-bottom: 2px solid var(--line);
+    }
+
+    .admin-table th {
+        padding: 16px;
+        text-align: left;
+        font-weight: 700;
+        color: var(--text);
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 0.05em;
+    }
+
+    .admin-table td {
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--line);
+        color: var(--muted);
+    }
+
+    .admin-table tbody tr:hover {
+        background: rgba(244, 201, 93, 0.05);
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 999px;
+        background: rgba(69, 196, 134, 0.2);
+        color: #45c486;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .text-muted {
+        color: var(--muted);
+    }
+
+    .inline-form {
+        display: inline;
+    }
+
+    .alert {
+        padding: 12px;
+        border-radius: 6px;
+        margin-bottom: 24px;
+    }
+
+    .alert.success {
+        background: rgba(69, 196, 134, 0.1);
+        color: #45c486;
+        border: 1px solid #45c486;
+    }
+
+    .alert.error {
+        background: rgba(223, 51, 74, 0.1);
+        color: #df334a;
+        border: 1px solid #df334a;
+    }
+</style>
+</body>
+</html>

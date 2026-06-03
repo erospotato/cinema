@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin Halls - Lumiere Cinema</title>
+    <link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body>
+<header class="site-header">
+    <div class="shell nav">
+        <a class="brand" th:href="@{/admin/dashboard}"><span class="brand-mark">L</span><span>Admin Panel</span></a>
+        <div class="nav-links">
+            <a th:href="@{/admin/dashboard}">Dashboard</a>
+            <a th:href="@{/admin/movies}">Movies</a>
+            <a th:href="@{/admin/halls}">Halls</a>
+            <a th:href="@{/admin/showtimes}">Showtimes</a>
+            <a th:href="@{/admin/bookings}">Bookings</a>
+            <a th:href="@{/admin/users}">Users</a>
+            <a th:href="@{/movies}">Site</a>
+            <form class="inline-form" th:action="@{/logout}" method="post"><button class="link-button" type="submit">Logout</button></form>
+        </div>
+    </div>
+</header>
+
+<main class="shell">
+    <section class="admin-section">
+        <h1 class="page-title">Halls</h1>
+
+        <p class="alert success" th:if="${successMsg}" th:text="${successMsg}"></p>
+        <p class="alert error" th:if="${errorMsg}" th:text="${errorMsg}"></p>
+
+        <div class="form-card">
+            <h2>Add New Hall</h2>
+            <form th:action="@{/admin/halls/save}" method="post" class="form-grid" onsubmit="return validateHallForm(this)">
+                <div class="field">
+                    <label for="hallName">Hall Name <span class="required">*</span></label>
+                    <input id="hallName" name="name" type="text" placeholder="e.g., Main Hall, VIP Lounge" required>
+                </div>
+                <div class="field">
+                    <label for="hallRows">Rows <span class="required">*</span></label>
+                    <input id="hallRows" name="rows" type="number" min="1" max="50" placeholder="10" required>
+                </div>
+                <div class="field">
+                    <label for="hallColumns">Columns <span class="required">*</span></label>
+                    <input id="hallColumns" name="columns" type="number" min="1" max="50" placeholder="15" required>
+                </div>
+                <button type="submit" class="btn">Add Hall</button>
+            </form>
+        </div>
+
+        <div class="table-container">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Rows</th>
+                        <th>Columns</th>
+                        <th>Total Seats</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="hall : ${halls}">
+                        <td th:text="${hall.name}"></td>
+                        <td th:text="${hall.rows}"></td>
+                        <td th:text="${hall.cols}"></td>
+                        <td th:text="${hall.rows * hall.cols}"></td>
+                        <td>
+                            <form th:action="@{/admin/halls/{id}/delete(id=${hall.id})}" method="post" class="inline-form">
+                                <button type="submit" class="btn btn-small danger" onclick="return confirm('Delete this hall?')">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<style>
+    .admin-section {
+        padding: 42px 0;
+    }
+
+    .required {
+        color: var(--red);
+    }
+
+    .form-card {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 24px;
+        background: var(--panel);
+        margin-bottom: 32px;
+    }
+
+    .form-card h2 {
+        margin-top: 0;
+        margin-bottom: 24px;
+        color: var(--text);
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+    }
+</style>
+
+<script>
+    function validateHallForm(form) {
+        const name = form.name.value.trim();
+        const rows = parseInt(form.rows.value);
+        const columns = parseInt(form.columns.value);
+
+        if (!name) {
+            alert('Hall name is required');
+            return false;
+        }
+        if (rows < 1 || rows > 50) {
+            alert('Rows must be between 1 and 50');
+            return false;
+        }
+        if (columns < 1 || columns > 50) {
+            alert('Columns must be between 1 and 50');
+            return false;
+        }
+
+        return true;
+    }
+</script>
+</body>
+</html>
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+        align-items: end;
+    }
+
+    .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .field label {
+        font-weight: 600;
+        color: var(--text);
+        font-size: 0.9rem;
+    }
+
+    .field input {
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--bg-soft);
+        color: var(--text);
+    }
+
+    .field input:focus {
+        outline: none;
+        border-color: var(--gold);
+        box-shadow: 0 0 0 3px rgba(244, 201, 93, 0.1);
+    }
+
+    .table-container {
+        overflow-x: auto;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel);
+    }
+
+    .admin-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .admin-table thead {
+        background: var(--panel-strong);
+        border-bottom: 2px solid var(--line);
+    }
+
+    .admin-table th {
+        padding: 16px;
+        text-align: left;
+        font-weight: 700;
+        color: var(--text);
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 0.05em;
+    }
+
+    .admin-table td {
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--line);
+        color: var(--muted);
+    }
+
+    .admin-table tbody tr:hover {
+        background: rgba(244, 201, 93, 0.05);
+    }
+
+    .inline-form {
+        display: inline;
+    }
+
+    .alert.success {
+        background: rgba(69, 196, 134, 0.1);
+        color: #45c486;
+        border: 1px solid #45c486;
+        padding: 12px;
+        border-radius: 6px;
+        margin-bottom: 24px;
+    }
+</style>
+</body>
+</html>

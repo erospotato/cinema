@@ -24,7 +24,7 @@ public class AuthService {
         if (userRepository.findByEmail(email).isPresent()) {
             throw new IllegalArgumentException("Email already registered: " + email);
         }
-        User user = new User(0, name, email, hashPassword(password), User.Role.USER);
+        User user = new User(name, email, hashPassword(password), User.Role.USER);
         return userRepository.save(user);
     }
 

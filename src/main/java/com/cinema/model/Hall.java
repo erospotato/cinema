@@ -31,4 +31,7 @@ public class Hall {
 
     public int getCols() { return cols; }
     public void setCols(int cols) { this.cols = cols; }
+
+    public int getColumns() { return cols; }
+    public void setColumns(int columns) { this.cols = columns; }
 }

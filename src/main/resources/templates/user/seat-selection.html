@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Choose Seats - Lumiere Cinema</title>
+    <link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body>
+<header class="site-header">
+    <div class="shell nav">
+        <a class="brand" th:href="@{/movies}"><span class="brand-mark">L</span><span>Lumiere Cinema</span></a>
+        <div class="nav-links">
+            <a th:href="@{/movies}">Movies</a>
+            <a th:href="@{/my-bookings}">My bookings</a>
+            <a th:href="@{/profile}">Profile</a>
+            <a th:href="@{/admin/dashboard}" sec:authorize="hasRole('ADMIN')">Admin</a>
+            <form class="inline-form" th:action="@{/logout}" method="post"><button class="link-button" type="submit">Logout</button></form>
+        </div>
+    </div>
+</header>
+
+<main class="shell">
+    <section class="section-head">
+        <div>
+            <p class="eyebrow">Seat selection</p>
+            <h1 class="page-title" th:text="${showtime.movie.title}"></h1>
+            <p class="muted">
+                <span th:text="${showtime.formattedDateTime}"></span>
+                <span th:text="' · ' + ${showtime.hall.name}"></span>
+            </p>
+        </div>
+        <a class="btn secondary" th:href="@{/movies/{id}(id=${showtime.movie.id})}">Change showtime</a>
+    </section>
+
+    <p class="alert error" th:if="${errorMsg}" th:text="${errorMsg}"></p>
+
+    <form th:action="@{/book/confirm}" method="post"
+          data-seat-form
+          th:attr="data-price=${showtime.price},data-vip-price=${showtime.vipPrice}">
+        <input type="hidden" name="showtimeId" th:value="${showtime.id}">
+        <div class="seat-toolbar">
+            <div>
+                <strong><span data-seat-count>0</span> selected</strong>
+                <div class="muted">
+                    Standard $<span th:text="${showtime.price}"></span>
+                    · VIP $<span th:text="${showtime.vipPrice}"></span>
+                    · Total $<span data-seat-total>0.00</span>
+                </div>
+            </div>
+            <button class="btn" type="submit">Confirm booking</button>
+        </div>
+        <div class="screen">Screen</div>
+        <div class="seat-map">
+            <label class="seat" th:each="seat : ${seats}" th:classappend="${seat.status.name() == 'BOOKED'} ? 'booked'">
+                <input type="checkbox" name="seatIds" th:value="${seat.id}" th:attr="data-type=${seat.type}" th:disabled="${seat.status.name() == 'BOOKED'}">
+                <strong th:text="${seat.code}"></strong>
+                <small th:text="${seat.type}"></small>
+            </label>
+        </div>
+    </form>
+</main>
+<script th:src="@{/js/site.js}"></script>
+</body>
+</html>

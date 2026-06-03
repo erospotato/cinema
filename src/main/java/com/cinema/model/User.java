@@ -12,6 +12,7 @@ public class User {
     private String name;
     private String email;
     private String password;
+    private int loyaltyPoints;
 
     @Enumerated(EnumType.STRING)
     private Role role;
@@ -42,4 +43,15 @@ public class User {
 
     public Role getRole() { return role; }
     public void setRole(Role role) { this.role = role; }
+
+    public int getLoyaltyPoints() { return loyaltyPoints; }
+    public void setLoyaltyPoints(int loyaltyPoints) { this.loyaltyPoints = Math.max(0, loyaltyPoints); }
+
+    public void deductPoints(int pts) {
+        loyaltyPoints = Math.max(0, loyaltyPoints - pts);
+    }
+
+    public void addPoints(int pts) {
+        loyaltyPoints += Math.max(0, pts);
+    }
 }

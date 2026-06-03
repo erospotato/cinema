@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Bookings - Lumiere Cinema</title>
+    <link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body>
+<header class="site-header">
+    <div class="shell nav">
+        <a class="brand" th:href="@{/movies}"><span class="brand-mark">L</span><span>Lumiere Cinema</span></a>
+        <div class="nav-links">
+            <a th:href="@{/movies}">Movies</a>
+            <a th:href="@{/my-bookings}">My bookings</a>
+            <a th:href="@{/profile}">Profile</a>
+            <a th:href="@{/admin/dashboard}" sec:authorize="hasRole('ADMIN')">Admin</a>
+            <form class="inline-form" th:action="@{/logout}" method="post"><button class="link-button" type="submit">Logout</button></form>
+        </div>
+    </div>
+</header>
+
+<main class="shell">
+    <section>
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">Your Tickets</p>
+                <h1 class="page-title">My Bookings</h1>
+            </div>
+        </div>
+
+        <p class="alert success" th:if="${successMsg}" th:text="${successMsg}"></p>
+        <p class="alert error" th:if="${errorMsg}" th:text="${errorMsg}"></p>
+
+        <div th:if="${#lists.isEmpty(bookings)}" class="empty-state">
+            <p>You haven't booked any tickets yet.</p>
+            <a th:href="@{/movies}" class="btn">Browse movies</a>
+        </div>
+
+        <div th:unless="${#lists.isEmpty(bookings)}">
+            <div class="bookings-grid">
+                <article class="booking-card" th:each="booking : ${bookings}">
+                    <div class="booking-header">
+                        <div>
+                            <h3 th:text="${booking.showtime.movie.title}"></h3>
+                            <p class="muted" th:text="${booking.showtime.formattedDateTime}"></p>
+                        </div>
+                        <span class="status-badge" th:classappend="${'status-' + booking.status.name().toLowerCase()}" th:text="${booking.status}"></span>
+                    </div>
+
+                    <div class="booking-details">
+                        <div>
+                            <strong>Hall</strong>
+                            <p th:text="${booking.showtime.hall.name}"></p>
+                        </div>
+                        <div>
+                            <strong>Seats</strong>
+                            <p th:text="${#strings.listJoin(booking.seats.![code], ', ')}"></p>
+                        </div>
+                        <div>
+                            <strong>Total Price</strong>
+                            <p th:text="'$' + ${booking.totalPrice}"></p>
+                        </div>
+                    </div>
+
+                    <div class="booking-actions">
+                        <form th:if="${booking.status.name() == 'CONFIRMED'}" th:action="@{/my-bookings/cancel/{id}(id=${booking.id})}" method="post" class="inline-form">
+                            <button type="submit" class="btn secondary" onclick="return confirm('Cancel this booking?')">Cancel Booking</button>
+                        </form>
+                        <span th:unless="${booking.status.name() == 'CONFIRMED'}" class="text-muted">Cannot cancel</span>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+</main>
+
+<style>
+    .bookings-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+        gap: 24px;
+        margin-top: 24px;
+    }
+
+    .booking-card {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 24px;
+        background: linear-gradient(135deg, var(--panel), var(--panel-strong));
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .booking-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .booking-header h3 {
+        margin: 0;
+        font-size: 1.25rem;
+        color: var(--text);
+    }
+
+    .booking-header p {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 6px 14px;
+        border-radius: 999px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        white-space: nowrap;
+        background: rgba(69, 196, 134, 0.2);
+        color: #45c486;
+    }
+
+    .status-badge.status-cancelled {
+        background: rgba(223, 51, 74, 0.2);
+        color: #df334a;
+    }
+
+    .status-badge.status-pending {
+        background: rgba(244, 201, 93, 0.2);
+        color: var(--gold);
+    }
+
+    .booking-details {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+    }
+
+    .booking-details div {
+        background: rgba(255, 255, 255, 0.05);
+        padding: 12px;
+        border-radius: 6px;
+    }
+
+    .booking-details strong {
+        display: block;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        color: var(--muted);
+        letter-spacing: 0.05em;
+        margin-bottom: 6px;
+    }
+
+    .booking-details p {
+        margin: 0;
+        color: var(--text);
+        word-break: break-word;
+    }
+
+    .booking-actions {
+        padding-top: 12px;
+        border-top: 1px solid var(--line);
+    }
+
+    .text-muted {
+        color: var(--muted);
+    }
+
+    .inline-form {
+        display: inline;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 32px;
+        color: var(--muted);
+    }
+
+    .empty-state p {
+        margin-bottom: 24px;
+        font-size: 1.1rem;
+    }
+
+    .alert {
+        padding: 12px 16px;
+        border-radius: 6px;
+        margin-bottom: 24px;
+    }
+
+    .alert.success {
+        background: rgba(69, 196, 134, 0.1);
+        color: #45c486;
+        border: 1px solid #45c486;
+    }
+
+    .alert.error {
+        background: rgba(223, 51, 74, 0.1);
+        color: #df334a;
+        border: 1px solid #df334a;
+    }
+</style>
+</body>
+</html>

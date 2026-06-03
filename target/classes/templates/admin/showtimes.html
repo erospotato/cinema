@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin Showtimes - Lumiere Cinema</title>
+    <link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body>
+<header class="site-header">
+    <div class="shell nav">
+        <a class="brand" th:href="@{/admin/dashboard}"><span class="brand-mark">L</span><span>Admin Panel</span></a>
+        <div class="nav-links">
+            <a th:href="@{/admin/dashboard}">Dashboard</a>
+            <a th:href="@{/admin/movies}">Movies</a>
+            <a th:href="@{/admin/halls}">Halls</a>
+            <a th:href="@{/admin/showtimes}">Showtimes</a>
+            <a th:href="@{/admin/bookings}">Bookings</a>
+            <a th:href="@{/admin/users}">Users</a>
+            <a th:href="@{/movies}">Site</a>
+            <form class="inline-form" th:action="@{/logout}" method="post"><button class="link-button" type="submit">Logout</button></form>
+        </div>
+    </div>
+</header>
+
+<main class="shell">
+    <section class="admin-section">
+        <h1 class="page-title">Showtimes</h1>
+
+        <p class="alert success" th:if="${successMsg}" th:text="${successMsg}"></p>
+        <p class="alert error" th:if="${errorMsg}" th:text="${errorMsg}"></p>
+
+        <div class="form-card">
+            <h2>Add New Showtime</h2>
+            <form th:action="@{/admin/showtimes/save}" method="post" class="form-grid" onsubmit="return validateShowtimeForm(this)">
+                <div class="field">
+                    <label for="movieSelect">Movie <span class="required">*</span></label>
+                    <select id="movieSelect" name="movieId" required>
+                        <option value="">Select a movie...</option>
+                        <option th:each="movie : ${movies}" th:value="${movie.id}" th:text="${movie.title}"></option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="hallSelect">Hall <span class="required">*</span></label>
+                    <select id="hallSelect" name="hallId" required>
+                        <option value="">Select a hall...</option>
+                        <option th:each="hall : ${halls}" th:value="${hall.id}" th:text="${hall.name}"></option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="dateTime">Date & Time <span class="required">*</span></label>
+                    <input id="dateTime" name="dateTime" type="datetime-local" required>
+                </div>
+                <div class="field">
+                    <label for="price">Regular Price <span class="required">*</span></label>
+                    <input id="price" name="price" type="number" step="0.01" min="0" placeholder="9.99" required>
+                </div>
+                <div class="field">
+                    <label for="vipPrice">VIP Price <span class="required">*</span></label>
+                    <input id="vipPrice" name="vipPrice" type="number" step="0.01" min="0" placeholder="14.99" required>
+                </div>
+                <button type="submit" class="btn">Add Showtime</button>
+            </form>
+        </div>
+
+        <div class="table-container">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Movie</th>
+                        <th>Hall</th>
+                        <th>Date & Time</th>
+                        <th>Regular Price</th>
+                        <th>VIP Price</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="showtime : ${showtimes}">
+                        <td th:text="${showtime.movie.title}"></td>
+                        <td th:text="${showtime.hall.name}"></td>
+                        <td th:text="${showtime.formattedDateTime}"></td>
+                        <td th:text="'$' + ${showtime.price}"></td>
+                        <td th:text="'$' + ${showtime.vipPrice}"></td>
+                        <td>
+                            <form th:action="@{/admin/showtimes/{id}/delete(id=${showtime.id})}" method="post" class="inline-form">
+                                <button type="submit" class="btn btn-small danger" onclick="return confirm('Delete this showtime?')">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<style>
+    .admin-section {
+        padding: 42px 0;
+    }
+
+    .form-card {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 24px;
+        background: var(--panel);
+        margin-bottom: 32px;
+    }
+
+    .form-card h2 {
+        margin-top: 0;
+        margin-bottom: 24px;
+        color: var(--text);
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+        align-items: end;
+    }
+
+    .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .field label {
+        font-weight: 600;
+        color: var(--text);
+        font-size: 0.9rem;
+    }
+
+    .field input,
+    .field select {
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--bg-soft);
+        color: var(--text);
+        font: inherit;
+    }
+
+    .field input:focus,
+    .field select:focus {
+        outline: none;
+        border-color: var(--gold);
+        box-shadow: 0 0 0 3px rgba(244, 201, 93, 0.1);
+    }
+
+    .table-container {
+        overflow-x: auto;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel);
+    }
+
+    .admin-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .admin-table thead {
+        background: var(--panel-strong);
+        border-bottom: 2px solid var(--line);
+    }
+
+    .admin-table th {
+        padding: 16px;
+        text-align: left;
+        font-weight: 700;
+        color: var(--text);
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 0.05em;
+    }
+
+    .admin-table td {
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--line);
+        color: var(--muted);
+    }
+
+    .admin-table tbody tr:hover {
+        background: rgba(244, 201, 93, 0.05);
+    }
+
+    .inline-form {
+        display: inline;
+    }
+
+    .alert.success {
+        background: rgba(69, 196, 134, 0.1);
+        color: #45c486;
+        border: 1px solid #45c486;
+        padding: 12px;
+        border-radius: 6px;
+        margin-bottom: 24px;
+    }
+
+    .alert.error {
+        background: rgba(223, 51, 74, 0.1);
+        color: #df334a;
+        border: 1px solid #df334a;
+        padding: 12px;
+        border-radius: 6px;
+        margin-bottom: 24px;
+    }
+
+    .required {
+        color: var(--red);
+    }
+</style>
+
+<script>
+    function validateShowtimeForm(form) {
+        const movieId = form.movieId.value;
+        const hallId = form.hallId.value;
+        const dateTime = form.dateTime.value;
+        const price = parseFloat(form.price.value);
+        const vipPrice = parseFloat(form.vipPrice.value);
+
+        if (!movieId) {
+            alert('Please select a movie');
+            return false;
+        }
+        if (!hallId) {
+            alert('Please select a hall');
+            return false;
+        }
+        if (!dateTime) {
+            alert('Please select a date and time');
+            return false;
+        }
+        if (isNaN(price) || price < 0) {
+            alert('Regular price must be a valid positive number');
+            return false;
+        }
+        if (isNaN(vipPrice) || vipPrice < 0) {
+            alert('VIP price must be a valid positive number');
+            return false;
+        }
+
+        // Check if datetime is in the future
+        const selectedDateTime = new Date(dateTime);
+        if (selectedDateTime <= new Date()) {
+            alert('Showtime must be in the future');
+            return false;
+        }
+
+        return true;
+    }
+</script>
+</body>
+</html>

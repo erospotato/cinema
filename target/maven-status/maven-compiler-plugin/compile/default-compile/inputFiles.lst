@@ -1,5 +1,6 @@
 D:\etc\Y3S2\OOP\cinema\src\main\java\com\cinema\controller\AuthController.java
 D:\etc\Y3S2\OOP\cinema\src\main\java\com\cinema\model\User.java
+D:\etc\Y3S2\OOP\cinema\src\main\java\com\cinema\controller\GlobalExceptionHandler.java
 D:\etc\Y3S2\OOP\cinema\src\main\java\com\cinema\repository\SeatRepository.java
 D:\etc\Y3S2\OOP\cinema\src\main\java\com\cinema\config\SecurityConfig.java
 D:\etc\Y3S2\OOP\cinema\src\main\java\com\cinema\config\DataSeeder.java

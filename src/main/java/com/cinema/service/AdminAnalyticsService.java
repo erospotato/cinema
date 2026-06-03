@@ -7,11 +7,13 @@ import com.cinema.repository.BookingRepository;
 import com.cinema.repository.MovieRepository;
 import com.cinema.repository.SeatRepository;
 import com.cinema.repository.ShowtimeRepository;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+@Service
 public class AdminAnalyticsService {
     private final BookingRepository bookingRepository;
     private final ShowtimeRepository showtimeRepository;
@@ -39,11 +41,11 @@ public class AdminAnalyticsService {
     }
 
     /** Occupancy rate per hall (0.0–1.0) */
-    public Map<Integer, Double> getOccupancyByHall() {
-        Map<Integer, Long> totalSeats = seatRepository.findAll().stream()
+    public Map<Long, Double> getOccupancyByHall() {
+        Map<Long, Long> totalSeats = seatRepository.findAll().stream()
                 .collect(Collectors.groupingBy(Seat::getHallId, Collectors.counting()));
 
-        Map<Integer, Long> bookedSeats = seatRepository.findAll().stream()
+        Map<Long, Long> bookedSeats = seatRepository.findAll().stream()
                 .filter(s -> s.getStatus() == Seat.SeatStatus.BOOKED)
                 .collect(Collectors.groupingBy(Seat::getHallId, Collectors.counting()));
 
@@ -55,11 +57,11 @@ public class AdminAnalyticsService {
     }
 
     /** Revenue per movie */
-    public Map<Integer, Double> getRevenueByMovie() {
+    public Map<Long, Double> getRevenueByMovie() {
         return bookingRepository.findActive().stream()
                 .collect(Collectors.groupingBy(
                         b -> showtimeRepository.findById(b.getShowtimeId())
-                                .map(s -> s.getMovieId()).orElse(-1),
+                                .map(s -> s.getMovieId()).orElse(-1L),
                         Collectors.summingDouble(Booking::getTotalPrice)
                 ));
     }

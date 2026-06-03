@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Login - Lumiere Cinema</title>
+    <link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body>
+<main class="auth-page">
+    <section class="auth-art">
+        <div>
+            <p class="eyebrow">Lumiere Cinema</p>
+            <h1>Your next seat is waiting.</h1>
+        </div>
+    </section>
+    <section class="auth-panel">
+        <div class="auth-card">
+            <p class="eyebrow">Welcome back</p>
+            <h1 class="page-title">Sign in</h1>
+            <p class="muted">Book seats, manage tickets, and enter the admin studio.</p>
+            <p class="alert error" th:if="${errorMsg}" th:text="${errorMsg}"></p>
+            <p class="alert success" th:if="${successMsg}" th:text="${successMsg}"></p>
+            <form class="form-grid" th:action="@{/login}" method="post">
+                <div class="field">
+                    <label for="username">Email</label>
+                    <input id="username" name="username" type="email" autocomplete="email" required>
+                </div>
+                <div class="field">
+                    <label for="password">Password</label>
+                    <input id="password" name="password" type="password" autocomplete="current-password" required>
+                </div>
+                <button class="btn" type="submit">Login</button>
+            </form>
+            <p class="muted">
+                New here? <a th:href="@{/register}">Create account</a> or <a th:href="@{/movies}">browse movies</a>.
+            </p>
+        </div>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin Dashboard - Lumiere Cinema</title>
+    <link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body>
+<header class="site-header">
+    <div class="shell nav">
+        <a class="brand" th:href="@{/admin/dashboard}"><span class="brand-mark">L</span><span>Admin Panel</span></a>
+        <div class="nav-links">
+            <a th:href="@{/admin/dashboard}">Dashboard</a>
+            <a th:href="@{/admin/movies}">Movies</a>
+            <a th:href="@{/admin/halls}">Halls</a>
+            <a th:href="@{/admin/showtimes}">Showtimes</a>
+            <a th:href="@{/admin/bookings}">Bookings</a>
+            <a th:href="@{/admin/users}">Users</a>
+            <a th:href="@{/movies}">Site</a>
+            <form class="inline-form" th:action="@{/logout}" method="post"><button class="link-button" type="submit">Logout</button></form>
+        </div>
+    </div>
+</header>
+
+<main class="shell">
+    <section class="dashboard-section">
+        <h1 class="page-title">Dashboard</h1>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <p class="stat-label">Revenue</p>
+                <p class="stat-value" th:text="${totalRevenue}">$0</p>
+            </div>
+            <div class="stat-card">
+                <p class="stat-label">Total Bookings</p>
+                <p class="stat-value" th:text="${totalBookings}">0</p>
+            </div>
+            <div class="stat-card">
+                <p class="stat-label">Active Movies</p>
+                <p class="stat-value" th:text="${totalMovies}">0</p>
+            </div>
+            <div class="stat-card">
+                <p class="stat-label">Users</p>
+                <p class="stat-value" th:text="${totalUsers}">0</p>
+            </div>
+        </div>
+    </section>
+</main>
+
+<style>
+    .dashboard-section {
+        padding: 42px 0;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 18px;
+        margin-top: 24px;
+    }
+
+    .stat-card {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 24px;
+        background: linear-gradient(135deg, var(--panel), var(--panel-strong));
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+        border-color: var(--gold);
+        box-shadow: 0 8px 25px rgba(244, 201, 93, 0.1);
+    }
+
+    .stat-label {
+        margin: 0 0 12px;
+        color: var(--muted);
+        font-size: 0.9rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .stat-value {
+        margin: 0;
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: var(--gold);
+        line-height: 1;
+    }
+</style>
+</body>
+</html>
