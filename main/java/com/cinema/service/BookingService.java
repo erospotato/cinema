@@ -1,124 +1,92 @@
 package com.cinema.service;
 
-import com.cinema.model.Booking;
-import com.cinema.model.Seat;
-import com.cinema.model.Showtime;
+import com.cinema.model.*;
 import com.cinema.repository.BookingRepository;
-import com.cinema.repository.SeatRepository;
-import com.cinema.repository.ShowtimeRepository;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
+@Service
+@Transactional
 public class BookingService {
+
     private final BookingRepository bookingRepository;
-    private final SeatRepository seatRepository;
-    private final ShowtimeRepository showtimeRepository;
+    private final SeatService seatService;
     private final UserService userService;
 
-    private static final int POINTS_PER_BOOKING = 10;
+    @Value("${app.loyalty.points-per-seat:10}")
+    private int pointsPerSeat;
 
     public BookingService(BookingRepository bookingRepository,
-                          SeatRepository seatRepository,
-                          ShowtimeRepository showtimeRepository,
+                          SeatService seatService,
                           UserService userService) {
         this.bookingRepository = bookingRepository;
-        this.seatRepository = seatRepository;
-        this.showtimeRepository = showtimeRepository;
+        this.seatService = seatService;
         this.userService = userService;
     }
 
-    /**
-     * Books seats for a given user and showtime.
-     * @param userId     the user making the booking
-     * @param showtimeId the target showtime
-     * @param seatIds    list of seat IDs to book
-     * @return the confirmed Booking
-     */
-    public Booking bookSeats(int userId, int showtimeId, List<Integer> seatIds) {
-        Showtime showtime = showtimeRepository.findById(showtimeId)
-                .orElseThrow(() -> new IllegalArgumentException("Showtime not found: " + showtimeId));
+    public Booking book(User user, Showtime showtime, List<Long> seatIds) {
+        List<Seat> seats = seatIds.stream()
+                .map(seatService::findById)
+                .toList();
 
-        // Validate & lock seats
-        List<Seat> seatsToBook = new ArrayList<>();
-        for (int seatId : seatIds) {
-            Seat seat = seatRepository.findById(seatId)
-                    .orElseThrow(() -> new IllegalArgumentException("Seat not found: " + seatId));
-            if (!seat.isAvailable()) {
-                throw new IllegalStateException("Seat " + seat.getCode() + " is not available.");
-            }
-            seatsToBook.add(seat);
-        }
+        // Validate availability
+        seats.forEach(seat -> {
+            if (!seat.isAvailable())
+                throw new IllegalStateException("Seat " + seat.getCode() + " is no longer available.");
+        });
 
         // Calculate total
-        double total = seatsToBook.stream().mapToDouble(s ->
+        double total = seats.stream().mapToDouble(s ->
                 s.getType() == Seat.SeatType.VIP ? showtime.getVipPrice() : showtime.getPrice()
         ).sum();
 
-        // Mark seats as booked
-        for (Seat seat : seatsToBook) {
-            seat.setStatus(Seat.SeatStatus.BOOKED);
-            seatRepository.save(seat);
-        }
+        // Mark seats booked
+        seats.forEach(seatService::bookSeat);
 
-        // Save booking
-        Booking booking = new Booking(0, userId, showtimeId, new ArrayList<>(seatIds), total);
+        // Create booking
+        Booking booking = new Booking();
+        booking.setUser(user);
+        booking.setShowtime(showtime);
+        booking.setSeats(seats);
+        booking.setTotalPrice(total);
         Booking saved = bookingRepository.save(booking);
 
         // Award loyalty points
-        userService.addPoints(userId, POINTS_PER_BOOKING * seatIds.size());
+        userService.addPoints(user.getId(), pointsPerSeat * seats.size());
 
         return saved;
     }
 
-    /**
-     * Cancels a booking and releases seats.
-     */
-    public void cancelBooking(int bookingId, int requestingUserId) {
+    public void cancel(Long bookingId, User requestingUser) {
         Booking booking = bookingRepository.findById(bookingId)
-                .orElseThrow(() -> new IllegalArgumentException("Booking not found: " + bookingId));
+                .orElseThrow(() -> new IllegalArgumentException("Booking not found."));
 
-        if (booking.getStatus() == Booking.BookingStatus.CANCELLED) {
+        boolean isOwner = booking.getUser().getId().equals(requestingUser.getId());
+        boolean isAdmin = requestingUser.getRole() == User.Role.ADMIN;
+        if (!isOwner && !isAdmin)
+            throw new SecurityException("Not authorized to cancel this booking.");
+
+        if (booking.getStatus() == Booking.BookingStatus.CANCELLED)
             throw new IllegalStateException("Booking is already cancelled.");
-        }
-
-        // Only owner or admin can cancel
-        boolean isOwner = booking.getUserId() == requestingUserId;
-        if (!isOwner) {
-            throw new SecurityException("You are not allowed to cancel this booking.");
-        }
 
         booking.setStatus(Booking.BookingStatus.CANCELLED);
+        booking.getSeats().forEach(seatService::releaseSeat);
         bookingRepository.save(booking);
 
-        // Release seats
-        for (int seatId : booking.getSeatIds()) {
-            seatRepository.findById(seatId).ifPresent(seat -> {
-                seat.setStatus(Seat.SeatStatus.AVAILABLE);
-                seatRepository.save(seat);
-            });
-        }
-
-        // Deduct loyalty points
-        userService.deductPoints(requestingUserId, POINTS_PER_BOOKING * booking.getSeatIds().size());
+        if (isOwner)
+            userService.deductPoints(requestingUser.getId(), pointsPerSeat * booking.getSeats().size());
     }
 
-    public Optional<Booking> getBookingById(int id) {
-        return bookingRepository.findById(id);
+    public List<Booking> findByUser(User user) {
+        return bookingRepository.findByUserOrderByBookedAtDesc(user);
     }
 
-    public List<Booking> getBookingsByUser(int userId) {
-        return bookingRepository.findByUserId(userId);
-    }
+    public List<Booking> findAll() { return bookingRepository.findAll(); }
 
-    public List<Booking> getAllBookings() {
-        return bookingRepository.findAll();
-    }
+    public double getTotalRevenue() { return bookingRepository.sumConfirmedRevenue(); }
 
-    public boolean isSeatAvailable(int seatId) {
-        return seatRepository.findById(seatId)
-                .map(Seat::isAvailable)
-                .orElse(false);
-    }
+    public long getConfirmedCount() { return bookingRepository.countConfirmed(); }
 }

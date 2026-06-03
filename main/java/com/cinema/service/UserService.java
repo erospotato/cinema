@@ -2,18 +2,37 @@ package com.cinema.service;
 
 import com.cinema.model.User;
 import com.cinema.repository.UserRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
 
+@Service
+@Transactional
 public class UserService {
-    private final UserRepository userRepository;
 
-    public UserService(UserRepository userRepository) {
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
-    public Optional<User> getUserById(int id) {
+    public User register(String name, String email, String password) {
+        if (userRepository.existsByEmail(email))
+            throw new IllegalArgumentException("Email already registered.");
+        User user = new User(name, email, passwordEncoder.encode(password), User.Role.USER);
+        return userRepository.save(user);
+    }
+
+    public Optional<User> findByEmail(String email) {
+        return userRepository.findByEmail(email);
+    }
+
+    public Optional<User> findById(Long id) {
         return userRepository.findById(id);
     }
 
@@ -21,43 +40,32 @@ public class UserService {
         return userRepository.findAll();
     }
 
-    public User updateProfile(int id, String name, String email) {
-        User user = userRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("User not found: " + id));
-        // Check email uniqueness (skip if same user)
+    public User updateProfile(Long id, String name, String email) {
+        User user = userRepository.findById(id).orElseThrow();
         userRepository.findByEmail(email).ifPresent(existing -> {
-            if (existing.getId() != id)
-                throw new IllegalArgumentException("Email already in use: " + email);
+            if (!existing.getId().equals(id))
+                throw new IllegalArgumentException("Email already in use.");
         });
         user.setName(name);
         user.setEmail(email);
         return userRepository.save(user);
     }
 
-    public void changePassword(int id, String newPassword) {
-        User user = userRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("User not found: " + id));
-        user.setPassword(Integer.toHexString(newPassword.hashCode()));
-        userRepository.save(user);
-    }
-
-    public void deleteUser(int id) {
-        if (!userRepository.existsById(id))
-            throw new IllegalArgumentException("User not found: " + id);
-        userRepository.delete(id);
-    }
-
-    public void addPoints(int userId, int points) {
+    public void addPoints(Long userId, int pts) {
         userRepository.findById(userId).ifPresent(u -> {
-            u.addLoyaltyPoints(points);
+            u.addPoints(pts);
             userRepository.save(u);
         });
     }
 
-    public void deductPoints(int userId, int points) {
+    public void deductPoints(Long userId, int pts) {
         userRepository.findById(userId).ifPresent(u -> {
-            u.deductLoyaltyPoints(points);
+            u.deductPoints(pts);
             userRepository.save(u);
         });
+    }
+
+    public void deleteUser(Long id) {
+        userRepository.deleteById(id);
     }
 }

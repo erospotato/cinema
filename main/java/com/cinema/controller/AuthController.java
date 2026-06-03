@@ -1,56 +1,49 @@
 package com.cinema.controller;
 
-import com.cinema.model.User;
-import com.cinema.service.AuthService;
+import com.cinema.service.UserService;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.util.Scanner;
-
+@Controller
 public class AuthController {
-    private final AuthService authService;
-    private final Scanner scanner;
 
-    public AuthController(AuthService authService, Scanner scanner) {
-        this.authService = authService;
-        this.scanner = scanner;
+    private final UserService userService;
+
+    public AuthController(UserService userService) {
+        this.userService = userService;
     }
 
-    public User handleRegister() {
-        System.out.println("\n--- REGISTER ---");
-        System.out.print("Name    : ");
-        String name = scanner.nextLine().trim();
-        System.out.print("Email   : ");
-        String email = scanner.nextLine().trim();
-        System.out.print("Password: ");
-        String password = scanner.nextLine().trim();
+    @GetMapping("/login")
+    public String loginPage(@RequestParam(required = false) String error,
+                            @RequestParam(required = false) String logout,
+                            Model model) {
+        if (error != null)  model.addAttribute("errorMsg", "Invalid email or password.");
+        if (logout != null) model.addAttribute("successMsg", "You have been logged out.");
+        return "auth/login";
+    }
+
+    @GetMapping("/register")
+    public String registerPage() {
+        return "auth/register";
+    }
+
+    @PostMapping("/register")
+    public String register(@RequestParam @NotBlank String name,
+                           @RequestParam @Email String email,
+                           @RequestParam @Size(min = 6) String password,
+                           RedirectAttributes ra) {
         try {
-            User user = authService.register(name, email, password);
-            System.out.println("✓ Registered successfully! Welcome, " + user.getName());
-            return user;
+            userService.register(name, email, password);
+            ra.addFlashAttribute("successMsg", "Account created! Please log in.");
+            return "redirect:/login";
         } catch (IllegalArgumentException e) {
-            System.out.println("✗ " + e.getMessage());
-            return null;
+            ra.addFlashAttribute("errorMsg", e.getMessage());
+            return "redirect:/register";
         }
-    }
-
-    public User handleLogin() {
-        System.out.println("\n--- LOGIN ---");
-        System.out.print("Email   : ");
-        String email = scanner.nextLine().trim();
-        System.out.print("Password: ");
-        String password = scanner.nextLine().trim();
-        try {
-            User user = authService.login(email, password);
-            System.out.println("✓ Welcome back, " + user.getName() + "! [" + user.getRole() + "]");
-            return user;
-        } catch (IllegalArgumentException e) {
-            System.out.println("✗ " + e.getMessage());
-            return null;
-        }
-    }
-
-    public void handleLogout() {
-        authService.getCurrentUser().ifPresent(u ->
-                System.out.println("Goodbye, " + u.getName() + "!"));
-        authService.logout();
     }
 }
