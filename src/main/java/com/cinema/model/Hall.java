@@ -10,6 +10,7 @@ public class Hall {
     private Long id;
 
     private String name;
+    @Column(name = "`rows`")
     private int rows;
     private int cols;
 

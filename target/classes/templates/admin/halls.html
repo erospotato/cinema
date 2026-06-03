@@ -105,35 +105,6 @@
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
         gap: 16px;
-    }
-</style>
-
-<script>
-    function validateHallForm(form) {
-        const name = form.name.value.trim();
-        const rows = parseInt(form.rows.value);
-        const columns = parseInt(form.columns.value);
-
-        if (!name) {
-            alert('Hall name is required');
-            return false;
-        }
-        if (rows < 1 || rows > 50) {
-            alert('Rows must be between 1 and 50');
-            return false;
-        }
-        if (columns < 1 || columns > 50) {
-            alert('Columns must be between 1 and 50');
-            return false;
-        }
-
-        return true;
-    }
-</script>
-</body>
-</html>
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-        gap: 16px;
         align-items: end;
     }
 
@@ -213,5 +184,28 @@
         margin-bottom: 24px;
     }
 </style>
+
+<script>
+    function validateHallForm(form) {
+        const name = form.name.value.trim();
+        const rows = parseInt(form.rows.value);
+        const columns = parseInt(form.columns.value);
+
+        if (!name) {
+            alert('Hall name is required');
+            return false;
+        }
+        if (rows < 1 || rows > 50) {
+            alert('Rows must be between 1 and 50');
+            return false;
+        }
+        if (columns < 1 || columns > 50) {
+            alert('Columns must be between 1 and 50');
+            return false;
+        }
+
+        return true;
+    }
+</script>
 </body>
 </html>

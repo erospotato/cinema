@@ -14,7 +14,9 @@ com\cinema\CinemaBookingApplication.class
 com\cinema\model\Seat.class
 com\cinema\model\Showtime.class
 com\cinema\controller\AuthController.class
+com\cinema\config\CustomAuthenticationSuccessHandler.class
 com\cinema\model\Movie$Status.class
+com\cinema\controller\GlobalExceptionHandler.class
 com\cinema\model\Movie.class
 com\cinema\model\Hall.class
 com\cinema\repository\HallRepository.class
